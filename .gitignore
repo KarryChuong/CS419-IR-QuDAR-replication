@@ -1,5 +1,4 @@
 # data and artefacts
-data/
 indexes/
 shards/
 *.npy
