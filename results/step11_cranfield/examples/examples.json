@@ -1,0 +1,183 @@
+{
+ "term_pipeline": {
+  "qid": "17",
+  "rows": [
+   [
+    "T1_split",
+    21,
+    "can the three-dimensional problem of a transverse potential flow about a body of revolution be reduced to a two-dimensional problem ."
+   ],
+   [
+    "T2_regex",
+    19,
+    "can the three dimensional problem of transverse potential flow about body of revolution be reduced to two dimensional problem"
+   ],
+   [
+    "T3_regex+stop",
+    14,
+    "can three dimensional problem transverse potential flow about body revolution reduced two dimensional problem"
+   ],
+   [
+    "T4_regex+stem",
+    19,
+    "can the three dimension problem of transvers potenti flow about bodi of revolut be reduc to two dimension problem"
+   ],
+   [
+    "T5_regex+stop+stem",
+    14,
+    "can three dimension problem transvers potenti flow about bodi revolut reduc two dimension problem"
+   ]
+  ],
+  "stopwords": [
+   "a",
+   "an",
+   "and",
+   "are",
+   "as",
+   "at",
+   "be",
+   "but",
+   "by",
+   "for",
+   "if",
+   "in",
+   "into",
+   "is",
+   "it",
+   "no",
+   "not",
+   "of",
+   "on",
+   "or",
+   "such",
+   "that",
+   "the",
+   "their",
+   "then",
+   "there",
+   "these",
+   "they",
+   "this",
+   "to",
+   "was",
+   "will",
+   "with"
+  ]
+ },
+ "stemming_helps": {
+  "qid": "202",
+  "doc": "1309",
+  "rank_T3": 289,
+  "rank_T5": 4,
+  "pairs": [
+   "'existing' (truy vấn) ~ 'exists' (tài liệu) → 'exist'",
+   "'analytical' (truy vấn) ~ 'analytic' (tài liệu) → 'analyt'",
+   "'theories' (truy vấn) ~ 'theory' (tài liệu) → 'theori'",
+   "'cones' (truy vấn) ~ 'cone' (tài liệu) → 'cone'",
+   "'speeds' (truy vấn) ~ 'speed' (tài liệu) → 'speed'"
+  ]
+ },
+ "term_tests": [
+  {
+   "A": "T5_regex+stop+stem",
+   "B": "T1_split",
+   "diff": 0.059894222222222224,
+   "ci": [
+    0.0397488,
+    0.08121401111111111
+   ],
+   "wins": 145,
+   "losses": 76,
+   "p_holm": 3.5826522402698486e-07
+  },
+  {
+   "A": "T2_regex",
+   "B": "T1_split",
+   "diff": 0.03054266666666667,
+   "ci": [
+    0.014950444444444447,
+    0.0481528
+   ],
+   "wins": 111,
+   "losses": 102,
+   "p_holm": 0.001777293501905149
+  },
+  {
+   "A": "T3_regex+stop",
+   "B": "T2_regex",
+   "diff": 0.001555555555555554,
+   "ci": [
+    -0.0034200333333333347,
+    0.006739577777777774
+   ],
+   "wins": 106,
+   "losses": 96,
+   "p_holm": 0.5503939302238742
+  },
+  {
+   "A": "T4_regex+stem",
+   "B": "T2_regex",
+   "diff": 0.02510711111111111,
+   "ci": [
+    0.011113577777777776,
+    0.03953813333333333
+   ],
+   "wins": 129,
+   "losses": 85,
+   "p_holm": 0.001777293501905149
+  },
+  {
+   "A": "T5_regex+stop+stem",
+   "B": "T4_regex+stem",
+   "diff": 0.004244444444444446,
+   "ci": [
+    5.4199999999998316e-05,
+    0.008846833333333332
+   ],
+   "wins": 111,
+   "losses": 90,
+   "p_holm": 0.12406891814920055
+  },
+  {
+   "A": "T5_regex+stop+stem",
+   "B": "T3_regex+stop",
+   "diff": 0.027796,
+   "ci": [
+    0.014044877777777782,
+    0.04263201111111112
+   ],
+   "wins": 132,
+   "losses": 80,
+   "p_holm": 0.000702916142900617
+  }
+ ],
+ "bm25_explain": {
+  "qid": "17",
+  "docs": {
+   "106": {
+    "total": 7.773687837755869,
+    "bm25s": 7.773687362670898,
+    "rank": 7,
+    "dl": 38
+   },
+   "1108": {
+    "total": 10.216174974110636,
+    "bm25s": 10.216175079345703,
+    "rank": 1,
+    "dl": 164
+   }
+  }
+ },
+ "fail_all": [
+  "13",
+  "22",
+  "28",
+  "31",
+  "44",
+  "63",
+  "87",
+  "128",
+  "139",
+  "216"
+ ]
+}
