@@ -1,0 +1,76 @@
+metric,group,A,B,mean_A,mean_B,diff,ci_lo,ci_hi,wins,losses,ties,p_boot,p_t,p_t_holm,sig_0.05
+MAP,Hai mô hình,OD,OS,0.0496,0.1036,-0.0541,-0.0620,-0.0463,386,965,184,0.0000,0.0000,0.0000,yes
+MAP,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,OS,0.1181,0.1036,0.0145,0.0092,0.0200,698,622,215,0.0000,0.0000,0.0000,yes
+MAP,Hai công thức trên 2 mô hình,BM25+Contriever RRF,OS,0.1162,0.1036,0.0126,0.0062,0.0189,688,639,208,0.0000,0.0001,0.0009,yes
+MAP,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,BM25+Contriever RRF,0.1181,0.1162,0.0019,-0.0012,0.0052,660,622,253,0.2300,0.2375,0.7124,no
+MAP,Mở rộng truy vấn,ES,OS,0.1543,0.1036,0.0507,0.0406,0.0607,937,464,134,0.0000,0.0000,0.0000,yes
+MAP,Mở rộng truy vấn,ED,OD,0.0721,0.0496,0.0225,0.0151,0.0303,692,586,257,0.0000,0.0000,0.0000,yes
+MAP,QuDAR 4 danh sách,QuDAR-simple (Equal),OS,0.1568,0.1036,0.0532,0.0459,0.0601,1069,342,124,0.0000,0.0000,0.0000,yes
+MAP,QuDAR 4 danh sách,QuDAR-simple (RRF),QuDAR-simple (Equal),0.1476,0.1568,-0.0092,-0.0123,-0.0061,597,770,168,0.0000,0.0000,0.0000,yes
+MAP,QuDAR 4 danh sách,QuDAR-confidence,QuDAR-simple (Equal),0.1561,0.1568,-0.0007,-0.0017,0.0002,583,666,286,0.1562,0.1713,0.6852,no
+MAP,QuDAR 4 danh sách,QuDAR-llm,QuDAR-simple (Equal),0.1590,0.1568,0.0023,-0.0017,0.0062,701,643,191,0.2632,0.2659,0.7124,no
+MAP,QuDAR 4 danh sách,QuDAR-llm-debiased,QuDAR-llm,0.1584,0.1590,-0.0006,-0.0022,0.0010,674,641,220,0.4652,0.4606,0.7124,no
+MAP,Trọng số học/cố định,Static-train,QuDAR-simple (Equal),0.1539,0.1568,-0.0029,-0.0061,0.0005,568,795,172,0.1026,0.1006,0.5030,no
+MAP,Trọng số học/cố định,QuDAR-llm,Static-train,0.1590,0.1539,0.0051,0.0005,0.0096,775,602,158,0.0284,0.0295,0.1769,no
+MAP,Trọng số học/cố định,Model A,Static-train,0.1441,0.1539,-0.0098,-0.0134,-0.0061,529,844,162,0.0000,0.0000,0.0000,yes
+MAP,Trọng số học/cố định,Model B,Static-train,0.1440,0.1539,-0.0099,-0.0144,-0.0057,612,773,150,0.0000,0.0000,0.0001,yes
+P@10,Hai mô hình,OD,OS,0.0227,0.0429,-0.0202,-0.0231,-0.0172,88,350,1097,0.0000,0.0000,0.0000,yes
+P@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,OS,0.0460,0.0429,0.0031,0.0008,0.0054,164,119,1252,0.0066,0.0071,0.0495,yes
+P@10,Hai công thức trên 2 mô hình,BM25+Contriever RRF,OS,0.0467,0.0429,0.0038,0.0014,0.0062,189,132,1214,0.0016,0.0021,0.0169,yes
+P@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,BM25+Contriever RRF,0.0460,0.0467,-0.0007,-0.0021,0.0007,49,60,1426,0.3108,0.3052,0.9373,no
+P@10,Mở rộng truy vấn,ES,OS,0.0664,0.0429,0.0236,0.0197,0.0274,468,179,888,0.0000,0.0000,0.0000,yes
+P@10,Mở rộng truy vấn,ED,OD,0.0311,0.0227,0.0084,0.0057,0.0112,243,127,1165,0.0000,0.0000,0.0000,yes
+P@10,QuDAR 4 danh sách,QuDAR-simple (Equal),OS,0.0637,0.0429,0.0208,0.0179,0.0238,377,92,1066,0.0000,0.0000,0.0000,yes
+P@10,QuDAR 4 danh sách,QuDAR-simple (RRF),QuDAR-simple (Equal),0.0613,0.0637,-0.0024,-0.0038,-0.0011,33,68,1434,0.0002,0.0004,0.0035,yes
+P@10,QuDAR 4 danh sách,QuDAR-confidence,QuDAR-simple (Equal),0.0637,0.0637,0.0000,-0.0005,0.0005,6,6,1523,0.9230,1.0000,1.0000,no
+P@10,QuDAR 4 danh sách,QuDAR-llm,QuDAR-simple (Equal),0.0654,0.0637,0.0017,0.0000,0.0034,92,68,1375,0.0450,0.0474,0.2370,no
+P@10,QuDAR 4 danh sách,QuDAR-llm-debiased,QuDAR-llm,0.0656,0.0654,0.0002,-0.0007,0.0010,22,19,1494,0.6524,0.6396,1.0000,no
+P@10,Trọng số học/cố định,Static-train,QuDAR-simple (Equal),0.0627,0.0637,-0.0010,-0.0026,0.0006,69,84,1382,0.2354,0.2343,0.9373,no
+P@10,Trọng số học/cố định,QuDAR-llm,Static-train,0.0654,0.0627,0.0027,0.0007,0.0047,130,91,1314,0.0080,0.0088,0.0526,no
+P@10,Trọng số học/cố định,Model A,Static-train,0.0558,0.0627,-0.0070,-0.0088,-0.0051,44,143,1348,0.0000,0.0000,0.0000,yes
+P@10,Trọng số học/cố định,Model B,Static-train,0.0582,0.0627,-0.0045,-0.0065,-0.0025,75,140,1320,0.0000,0.0000,0.0001,yes
+R@10,Hai mô hình,OD,OS,0.0999,0.1733,-0.0734,-0.0852,-0.0615,88,350,1097,0.0000,0.0000,0.0000,yes
+R@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,OS,0.1851,0.1733,0.0119,0.0029,0.0207,164,119,1252,0.0084,0.0098,0.0684,no
+R@10,Hai công thức trên 2 mô hình,BM25+Contriever RRF,OS,0.1869,0.1733,0.0136,0.0041,0.0230,189,132,1214,0.0048,0.0052,0.0413,yes
+R@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,BM25+Contriever RRF,0.1851,0.1869,-0.0018,-0.0069,0.0035,49,60,1426,0.5078,0.5040,1.0000,no
+R@10,Mở rộng truy vấn,ES,OS,0.2576,0.1733,0.0844,0.0696,0.0994,468,179,888,0.0000,0.0000,0.0000,yes
+R@10,Mở rộng truy vấn,ED,OD,0.1234,0.0999,0.0235,0.0120,0.0354,243,127,1165,0.0002,0.0001,0.0009,yes
+R@10,QuDAR 4 danh sách,QuDAR-simple (Equal),OS,0.2504,0.1733,0.0771,0.0656,0.0889,377,92,1066,0.0000,0.0000,0.0000,yes
+R@10,QuDAR 4 danh sách,QuDAR-simple (RRF),QuDAR-simple (Equal),0.2422,0.2504,-0.0082,-0.0133,-0.0032,33,68,1434,0.0014,0.0016,0.0141,yes
+R@10,QuDAR 4 danh sách,QuDAR-confidence,QuDAR-simple (Equal),0.2507,0.2504,0.0004,-0.0012,0.0019,6,6,1523,0.6304,0.6369,1.0000,no
+R@10,QuDAR 4 danh sách,QuDAR-llm,QuDAR-simple (Equal),0.2567,0.2504,0.0063,0.0000,0.0128,92,68,1375,0.0494,0.0531,0.2655,no
+R@10,QuDAR 4 danh sách,QuDAR-llm-debiased,QuDAR-llm,0.2572,0.2567,0.0005,-0.0026,0.0036,22,19,1494,0.7180,0.7275,1.0000,no
+R@10,Trọng số học/cố định,Static-train,QuDAR-simple (Equal),0.2474,0.2504,-0.0030,-0.0090,0.0030,69,84,1382,0.3316,0.3298,1.0000,no
+R@10,Trọng số học/cố định,QuDAR-llm,Static-train,0.2567,0.2474,0.0093,0.0017,0.0170,130,91,1314,0.0158,0.0177,0.1062,no
+R@10,Trọng số học/cố định,Model A,Static-train,0.2207,0.2474,-0.0267,-0.0343,-0.0193,44,143,1348,0.0000,0.0000,0.0000,yes
+R@10,Trọng số học/cố định,Model B,Static-train,0.2305,0.2474,-0.0169,-0.0244,-0.0093,75,140,1320,0.0000,0.0000,0.0001,yes
+F1@10,Hai mô hình,OD,OS,0.0357,0.0663,-0.0307,-0.0351,-0.0261,88,350,1097,0.0000,0.0000,0.0000,yes
+F1@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,OS,0.0712,0.0663,0.0049,0.0014,0.0083,164,119,1252,0.0052,0.0060,0.0421,yes
+F1@10,Hai công thức trên 2 mô hình,BM25+Contriever RRF,OS,0.0723,0.0663,0.0060,0.0023,0.0096,189,132,1214,0.0016,0.0017,0.0140,yes
+F1@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,BM25+Contriever RRF,0.0712,0.0723,-0.0011,-0.0031,0.0010,49,60,1426,0.3132,0.3062,0.9974,no
+F1@10,Mở rộng truy vấn,ES,OS,0.1023,0.0663,0.0360,0.0301,0.0418,468,179,888,0.0000,0.0000,0.0000,yes
+F1@10,Mở rộng truy vấn,ED,OD,0.0479,0.0357,0.0123,0.0081,0.0165,243,127,1165,0.0000,0.0000,0.0000,yes
+F1@10,QuDAR 4 danh sách,QuDAR-simple (Equal),OS,0.0982,0.0663,0.0319,0.0274,0.0364,377,92,1066,0.0000,0.0000,0.0000,yes
+F1@10,QuDAR 4 danh sách,QuDAR-simple (RRF),QuDAR-simple (Equal),0.0947,0.0982,-0.0036,-0.0056,-0.0016,33,68,1434,0.0004,0.0005,0.0044,yes
+F1@10,QuDAR 4 danh sách,QuDAR-confidence,QuDAR-simple (Equal),0.0983,0.0982,0.0000,-0.0006,0.0007,6,6,1523,0.8812,0.8867,1.0000,no
+F1@10,QuDAR 4 danh sách,QuDAR-llm,QuDAR-simple (Equal),0.1009,0.0982,0.0026,0.0001,0.0052,92,68,1375,0.0416,0.0445,0.2227,no
+F1@10,QuDAR 4 danh sách,QuDAR-llm-debiased,QuDAR-llm,0.1012,0.1009,0.0003,-0.0009,0.0016,22,19,1494,0.5910,0.5981,1.0000,no
+F1@10,Trọng số học/cố định,Static-train,QuDAR-simple (Equal),0.0968,0.0982,-0.0014,-0.0039,0.0010,69,84,1382,0.2500,0.2493,0.9974,no
+F1@10,Trọng số học/cố định,QuDAR-llm,Static-train,0.1009,0.0968,0.0040,0.0011,0.0071,130,91,1314,0.0084,0.0094,0.0563,no
+F1@10,Trọng số học/cố định,Model A,Static-train,0.0861,0.0968,-0.0107,-0.0136,-0.0079,44,143,1348,0.0000,0.0000,0.0000,yes
+F1@10,Trọng số học/cố định,Model B,Static-train,0.0900,0.0968,-0.0069,-0.0099,-0.0038,75,140,1320,0.0000,0.0000,0.0001,yes
+nDCG@10,Hai mô hình,OD,OS,0.0673,0.1361,-0.0689,-0.0784,-0.0593,130,457,948,0.0000,0.0000,0.0000,yes
+nDCG@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,OS,0.1528,0.1361,0.0167,0.0103,0.0230,303,223,1009,0.0000,0.0000,0.0000,yes
+nDCG@10,Hai công thức trên 2 mô hình,BM25+Contriever RRF,OS,0.1513,0.1361,0.0152,0.0077,0.0226,334,254,947,0.0000,0.0001,0.0005,yes
+nDCG@10,Hai công thức trên 2 mô hình,BM25+Contriever CombSUM,BM25+Contriever RRF,0.1528,0.1513,0.0015,-0.0021,0.0052,180,203,1152,0.4072,0.4178,1.0000,no
+nDCG@10,Mở rộng truy vấn,ES,OS,0.2053,0.1361,0.0691,0.0567,0.0814,588,279,668,0.0000,0.0000,0.0000,yes
+nDCG@10,Mở rộng truy vấn,ED,OD,0.0991,0.0673,0.0318,0.0225,0.0414,328,177,1030,0.0000,0.0000,0.0000,yes
+nDCG@10,QuDAR 4 danh sách,QuDAR-simple (Equal),OS,0.2047,0.1361,0.0686,0.0599,0.0773,549,185,801,0.0000,0.0000,0.0000,yes
+nDCG@10,QuDAR 4 danh sách,QuDAR-simple (RRF),QuDAR-simple (Equal),0.1932,0.2047,-0.0116,-0.0152,-0.0080,184,305,1046,0.0000,0.0000,0.0000,yes
+nDCG@10,QuDAR 4 danh sách,QuDAR-confidence,QuDAR-simple (Equal),0.2043,0.2047,-0.0005,-0.0015,0.0006,59,75,1401,0.3918,0.3935,1.0000,no
+nDCG@10,QuDAR 4 danh sách,QuDAR-llm,QuDAR-simple (Equal),0.2093,0.2047,0.0046,-0.0001,0.0092,290,231,1014,0.0524,0.0508,0.2541,no
+nDCG@10,QuDAR 4 danh sách,QuDAR-llm-debiased,QuDAR-llm,0.2089,0.2093,-0.0004,-0.0022,0.0015,139,147,1249,0.6818,0.6751,1.0000,no
+nDCG@10,Trọng số học/cố định,Static-train,QuDAR-simple (Equal),0.2012,0.2047,-0.0036,-0.0077,0.0005,243,273,1019,0.0898,0.0899,0.3598,no
+nDCG@10,Trọng số học/cố định,QuDAR-llm,Static-train,0.2093,0.2012,0.0082,0.0027,0.0136,322,249,964,0.0044,0.0035,0.0208,yes
+nDCG@10,Trọng số học/cố định,Model A,Static-train,0.1843,0.2012,-0.0169,-0.0214,-0.0123,189,325,1021,0.0000,0.0000,0.0000,yes
+nDCG@10,Trọng số học/cố định,Model B,Static-train,0.1878,0.2012,-0.0133,-0.0186,-0.0082,227,326,982,0.0000,0.0000,0.0000,yes
