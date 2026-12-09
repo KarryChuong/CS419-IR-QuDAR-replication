@@ -1,0 +1,2 @@
+name,method,queries,failed,Recall@10,nDCG@10,MAP@10,Precision@1,MRR,Hit@10
+cranfield_test,qudar_llm,225,0,0.4231,0.3822,0.263,0.3689,0.5519,0.88
