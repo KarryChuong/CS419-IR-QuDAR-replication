@@ -1,0 +1,49 @@
+{
+  "BM25-T1_split": {
+    "index_s": 0.081,
+    "query_s": 0.064,
+    "vocab": 10769,
+    "postings": 126930,
+    "avg_doc_terms": 167.7,
+    "avg_query_terms": 17.97
+  },
+  "BM25-T2_regex": {
+    "index_s": 0.115,
+    "query_s": 0.056,
+    "vocab": 7436,
+    "postings": 119259,
+    "avg_doc_terms": 155.1,
+    "avg_query_terms": 16.8
+  },
+  "BM25-T3_regex+stop": {
+    "index_s": 0.102,
+    "query_s": 0.047,
+    "vocab": 7404,
+    "postings": 99112,
+    "avg_doc_terms": 100.7,
+    "avg_query_terms": 11.92
+  },
+  "BM25-T4_regex+stem": {
+    "index_s": 0.124,
+    "query_s": 0.056,
+    "vocab": 4722,
+    "postings": 112951,
+    "avg_doc_terms": 155.1,
+    "avg_query_terms": 16.8
+  },
+  "BM25-T5_regex+stop+stem": {
+    "index_s": 0.106,
+    "query_s": 0.05,
+    "vocab": 4692,
+    "postings": 92947,
+    "avg_doc_terms": 100.7,
+    "avg_query_terms": 11.92
+  },
+  "Contriever": {
+    "index_s": 278.76,
+    "query_s": 4.34,
+    "device": "cpu",
+    "dim": 768,
+    "model": "facebook/contriever"
+  }
+}

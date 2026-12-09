@@ -1,0 +1,36 @@
+{
+  "n_docs": 1400,
+  "empty_docs": [
+    "471",
+    "995"
+  ],
+  "n_queries": 225,
+  "queries_without_qrels": [],
+  "qrels_without_query": [],
+  "n_judgements": 1837,
+  "levels": {
+    "-1": 225,
+    "1": 128,
+    "2": 387,
+    "3": 733,
+    "4": 364
+  },
+  "relevant_per_query": {
+    "mean": 7.16,
+    "min": 1,
+    "median": 6,
+    "max": 39
+  },
+  "doc_len_tokens": {
+    "mean": 167.7,
+    "max": 679
+  },
+  "query_len_tokens": {
+    "mean": 18.0,
+    "min": 6,
+    "max": 46
+  },
+  "problems": [
+    "40.txt: '40 85' thiếu mức, gán mức 4"
+  ]
+}
