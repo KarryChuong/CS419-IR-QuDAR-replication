@@ -1,0 +1,18 @@
+axis,method,Recall@10,nDCG@10,Precision@1,"best (a, b1, b2)",max |diff| vs eval_results
+retriever_type (OS-OD),Static Avg,0.369,0.3372,0.3325,,0.0
+retriever_type (OS-OD),Static UB,0.4184,0.3805,0.3556,"(np.float64(0.3), np.float64(0.0), np.float64(0.0))",0.0
+retriever_type (OS-OD),Query-wise UB,0.4605,0.4444,0.48,,
+query_format_sparse (OS-ES),Static Avg,0.3813,0.3466,0.3321,,0.0
+query_format_sparse (OS-ES),Static UB,0.4066,0.3743,0.3467,"(np.float64(0.0), np.float64(0.3), np.float64(0.0))",0.0
+query_format_sparse (OS-ES),Query-wise UB,0.4532,0.4368,0.4578,,
+query_format_dense (OD-ED),Static Avg,0.2883,0.2649,0.2925,,0.0
+query_format_dense (OD-ED),Static UB,0.3108,0.2844,0.3111,"(np.float64(1.0), np.float64(0.0), np.float64(0.6))",0.0
+query_format_dense (OD-ED),Query-wise UB,0.3621,0.3442,0.4222,,
+dual (4 lists),Static Avg,0.3741,0.3385,0.3302,,
+dual (4 lists),Static UB,0.4304,0.3922,0.3911,"(np.float64(0.2), np.float64(0.3), np.float64(0.3))",
+dual (4 lists),Query-wise UB,0.5265,0.5279,0.6133,,
+check,os,0.3968,0.3652,0.3244,,0.0
+check,od,0.2574,0.2351,0.2844,,0.0
+check,es,0.3214,0.2905,0.32,,0.0
+check,ed,0.2724,0.2455,0.2711,,0.0
+check,qudar_simple_equal,0.4115,0.3688,0.3333,,0.0
