@@ -32,16 +32,19 @@ Bài báo cho thấy cận trên khi chọn trọng số tối ưu cho từng c�
 
 + *Tái hiện.* Chạy lại pipeline của tác giả trên đủ bốn bộ dữ liệu, kể cả hai corpus hơn 5 triệu tài liệu (Climate-FEVER, HotpotQA), và so sánh với các bảng kết quả của bài báo.
 + *Kiểm chứng.* Tìm và đo những điểm mã nguồn công bố khác với mô tả trong bài báo.
++ *Đánh giá trên Cranfield.* Chạy toàn bộ pipeline trên bộ ngữ liệu chuẩn Cranfield @cleverdon1967 (1.400 tài liệu khí động học, 225 câu truy vấn) và đánh giá mọi mô hình, công thức xếp hạng theo MAP, P, R, F1; tính các độ đo này cho cả bốn bộ BEIR.
 + *Mở rộng.* Thử trọng số tĩnh chọn trên tập huấn luyện (Static-train), mô hình học trọng số theo câu truy vấn, khử thiên lệch vị trí của LLM chấm điểm, và đánh giá RAG end-to-end.
-+ *Demo.* Một trang web chạy local để minh họa đủ các khâu cho một câu truy vấn.
 
-Phạm vi: đồ án dùng đúng các mô hình của bài báo (Contriever, LLaMA 3.1-8B-Instruct, gpt-4o-mini) và không đề xuất mô hình truy xuất mới. Toàn bộ thí nghiệm chạy trên tài nguyên miễn phí (Kaggle, Google Colab) cùng khoảng dưới 10 USD phí gọi API OpenAI.
+Đồ án tập trung chính vào *mô hình và công thức xếp hạng*: so sánh hai mô hình (BM25, Contriever), hai công thức kết hợp điểm (CombSUM có trọng số, RRF) và các cách chọn trọng số (cố định, theo luật của QuDAR, học từ dữ liệu). Đồ án cũng tập trung vào *cách chọn term* cho BM25: so sánh năm cách chọn term và đối chiếu với cách của mã nguồn gốc. Mọi so sánh đều kèm kiểm định thống kê.
+
+Phạm vi: đồ án dùng đúng các mô hình của bài báo (Contriever, LLaMA 3.1-8B-Instruct, gpt-4o-mini) và không đề xuất mô hình truy xuất mới. Toàn bộ thí nghiệm chạy trên tài nguyên miễn phí (Kaggle, Google Colab, máy tính cá nhân) cùng khoảng dưới 10 USD phí gọi API OpenAI.
 
 == Kết quả đạt được
 
 - Các biến thể QuDAR không dùng LLM và các cận trên lệch bài báo trong khoảng ±3% (lớn nhất 3,2%) trên cả bốn bộ dữ liệu.
 - Phát hiện bốn điểm mã nguồn khác bài báo. Đáng kể nhất là BM25 của mã nguồn cho kết quả thấp hơn bài báo khoảng 30%; đồ án thay bằng thư viện bm25s @lu2024bm25s và khớp được bài báo.
+- Trên Cranfield và bốn bộ BEIR (năm bộ dữ liệu), BM25 vượt Contriever có ý nghĩa thống kê ở cả năm bộ; công thức CombSUM tốt hơn RRF nhất quán (khi trộn bốn danh sách, RRF kém có ý nghĩa ở cả năm bộ).
+- Trên Cranfield, phương pháp không dùng nhãn tốt nhất là Static-train với MAP 0.329, so với 0.301 của BM25; QuDAR-llm (0.326) và các mô hình học trọng số không khác biệt có ý nghĩa so với Static-train.
 - LLM chấm điểm thiên lệch theo vị trí đoạn văn trong prompt, và ưu thế của QuDAR-llm trên FiQA phụ thuộc vào thứ tự đưa đoạn văn.
 - Một trọng số tĩnh chọn trên tập huấn luyện vượt cả QuDAR-confidence lẫn QuDAR-llm có ý nghĩa thống kê trên FiQA và HotpotQA.
 - Thí nghiệm RAG tái hiện được kết luận của bài báo trên HotpotQA.
-- Bản demo trên laptop tái lập chính xác kết quả trên toàn bộ 648 câu truy vấn kiểm tra của FiQA.

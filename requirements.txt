@@ -1,0 +1,10 @@
+# Môi trường chạy các script của Step 11–12 trên máy cá nhân (xem README, mục "Chạy trên máy cá nhân").
+# Các notebook Kaggle tự cài thư viện của riêng chúng.
+# Contriever trong cranfield_baselines.py cần thêm torch, cài bản CPU trước:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy
+scipy
+bm25s>=0.2.6
+PyStemmer
+lightgbm
+transformers

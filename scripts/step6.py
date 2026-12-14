@@ -361,7 +361,7 @@ def main():
         best = np.argmax(r["G"][:, :, 1] * 1e3 + r["G"][:, :, 0], axis=1)
         d["Query-wise UB (oracle)"] = r["G"][np.arange(len(best)), best]
         perq[n] = d
-        # chosen weights of the learned models, for the demo / error analysis
+        # chosen weights of the learned models, for error analysis
         wdf = pd.DataFrame({"qid": r["qids"]})
         for tag in ("A", "B"):
             if (f"Model {tag}", "both") in chosen:

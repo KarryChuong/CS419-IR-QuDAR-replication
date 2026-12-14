@@ -1,104 +1,101 @@
-= HỆ THỐNG VÀ HIỆN THỰC
+= PHƯƠNG PHÁP QuDAR
 
-Chương này mô tả cách đồ án hiện thực sáu khâu của quy trình truy xuất trên bốn bộ dữ liệu: dữ liệu, môi trường, cách hiện thực từng khâu, cách tổ chức mã nguồn và các bước kiểm tra tính đúng đắn của pipeline.
+Chương này trình bày phương pháp chính của đề tài: QuDAR @kim2026qudar, cách kết hợp điểm của bốn danh sách kết quả với trọng số chọn riêng cho từng câu truy vấn. Phần đầu đặt bài toán; tiếp theo là các chiến lược chọn trọng số tĩnh, hai luật thích ứng của QuDAR, các mở rộng của nhóm, và một ví dụ tính bằng số thật.
 
-== Dữ liệu
+== Bài toán kết hợp bốn danh sách <sec:qudar-problem>
 
-Đồ án dùng đúng bốn bộ dữ liệu của bài báo, lấy từ BEIR @thakur2021beir (@tab:datasets). FiQA @maia2018fiqa gồm câu hỏi tư vấn tài chính; SciDocs @cohan2020specter là bài toán tìm bài báo khoa học được trích dẫn; Climate-FEVER @diggelmann2020climatefever là kiểm chứng phát biểu về khí hậu trên Wikipedia; HotpotQA @yang2018hotpotqa là hỏi đáp nhiều bước trên Wikipedia. Hai bộ sau có corpus hơn 5 triệu tài liệu.
+QuDAR nhìn mỗi câu truy vấn từ hai góc:
 
-#figure(
-  table(
-    columns: (auto, auto, auto, auto, auto),
-    align: (left, right, right, right, left),
-    table.header([*Bộ dữ liệu*], [*Số tài liệu*], [*Câu truy vấn test*], [*Câu truy vấn train dùng*], [*Lĩnh vực*]),
-    [FiQA], [57.638], [648], [5.500], [Tài chính, câu hỏi tư vấn],
-    [SciDocs], [25.657], [1.000], [—], [Bài báo khoa học],
-    [Climate-FEVER], [5.416.593], [1.535], [—], [Kiểm chứng phát biểu],
-    [HotpotQA], [5.233.329], [7.405], [10.000 câu đầu], [Hỏi đáp nhiều bước],
-  ),
-  caption: [Bốn bộ dữ liệu thực nghiệm],
-) <tab:datasets>
+- *Góc nhìn bộ truy xuất:* thưa (BM25, @sec:bm25-theory) hoặc dày (Contriever, @sec:dense-theory).
+- *Góc nhìn câu truy vấn:* câu gốc hoặc câu mở rộng do LLaMA 3.1-8B-Instruct sinh ra.
 
-Tập train chỉ dùng cho các thí nghiệm mở rộng ở Chương 5 (chọn trọng số tĩnh, huấn luyện mô hình học trọng số). SciDocs và Climate-FEVER không có tập train trong BEIR nên được dùng làm kịch bản *zero-shot*.
+Hai góc nhìn cho bốn danh sách top-1000: OS (câu gốc, BM25), OD (câu gốc, Contriever), ES (câu mở rộng, BM25) và ED (câu mở rộng, Contriever). Điểm cuối của tài liệu $d$ là CombSUM có trọng số của bốn điểm đã chuẩn hóa min-max (@sec:fusion-theory):
 
-== Môi trường và tài nguyên
+$ S(d) = sum_(k in {"OS", "OD", "ES", "ED"}) w_k dot tilde(s)_k (d), quad sum_k w_k = 1 $
 
-Mã nguồn gốc của tác giả (`kaist-dmlab/QuDAR`) được `git clone` trực tiếp trong mỗi notebook. Phần đồ án bổ sung nằm trong thư mục `scripts/` của kho GitHub và được tải lên Kaggle dưới dạng dataset. @tab:runtime liệt kê các bước chính và phần cứng dùng để chạy.
+QuDAR tham số hóa bốn trọng số theo đúng hai góc nhìn, bằng ba hệ số trong $[0, 1]$: $alpha$ là phần dành cho bộ truy xuất dày, $beta_1$ là phần dành cho câu mở rộng bên trong BM25, $beta_2$ là phần tương ứng bên trong Contriever:
+
+$ w_"OS" = (1 - alpha)(1 - beta_1), quad w_"ES" = (1 - alpha) beta_1, quad w_"OD" = alpha (1 - beta_2), quad w_"ED" = alpha beta_2 $
+
+Với bước 0.1, lưới $(alpha, beta_1, beta_2)$ có $11^3 = 1.331$ điểm. Bài toán của đề tài là: *chọn điểm lưới nào cho mỗi câu truy vấn?* Một trọng số cố định cho mọi câu truy vấn là đơn giản nhất. QuDAR cho rằng câu truy vấn khác nhau cần trọng số khác nhau: câu chứa thuật ngữ chính xác hợp với BM25, câu diễn đạt tự nhiên hợp với Contriever, câu ngắn thiếu ngữ cảnh hợp với câu mở rộng.
+
+== Các chiến lược chọn trọng số
+
+@tab:strategies tóm tắt mọi chiến lược được so sánh trong đồ án, chia thành bốn nhóm: tĩnh, thích ứng theo luật (của bài báo), học từ dữ liệu (của nhóm), và oracle (biết trước nhãn, chỉ dùng để đo dư địa).
 
 #figure(
-  table(
-    columns: (auto, auto, 1fr),
-    align: (left, left, left),
-    table.header([*Bước*], [*Máy*], [*Ghi chú*]),
-    [Chuẩn bị dữ liệu], [CPU], [Tải BEIR],
-    [Chỉ mục FiQA, SciDocs], [Colab T4], [Kèm chẩn đoán BM25 và dense],
-    [Encode Climate-FEVER / HotpotQA], [Kaggle T4 ×2], [Chạy song song trên 2 tài khoản],
-    [Sinh câu truy vấn mở rộng], [Kaggle T4 ×2], [vLLM @kwon2023vllm, LLaMA 3.1-8B fp16],
-    [Truy xuất 4 danh sách], [Kaggle T4], [FiQA + SciDocs / Climate-FEVER / HotpotQA],
-    [Quét lưới 1.331 trọng số], [CPU], [Mọi câu truy vấn, mọi bộ],
-    [Chấm điểm bằng gpt-4o-mini], [CPU + API], [Tổng chi phí OpenAI khoảng 5 USD],
-    [Mở rộng (Chương 5)], [CPU], [Học trọng số, kiểm định],
-    [Đánh giá RAG], [Kaggle T4 ×2], [vLLM, Qwen2.5-7B-Instruct],
-  ),
-  caption: [Các bước thực nghiệm và phần cứng sử dụng ],
-) <tab:runtime>
+  text(size: 9pt, table(
+    columns: (auto, 1fr),
+    align: (left, left),
+    table.header([*Chiến lược*], [*Cách chọn trọng số*]),
+    table.cell(colspan: 2)[_Trọng số tĩnh (một bộ trọng số cho mọi câu truy vấn)_],
+    [QuDAR-simple (Equal)], [$w_k = 0.25$ cho cả bốn danh sách],
+    [QuDAR-simple (RRF)], [Công thức RRF trên bốn danh sách, không dùng trọng số],
+    [Static Avg], [Trung bình chỉ số trên mọi điểm lưới (một trọng số "ngẫu nhiên" điển hình)],
+    [Static-train (nhóm đề xuất)], [Điểm lưới có nDCG\@10 trung bình cao nhất trên tập train của FiQA và HotpotQA; $alpha = 0.4$, $beta_1 = 0.3$, $beta_2 = 0.5$, tức $w = (0.42, 0.20, 0.18, 0.20)$ cho (OS, OD, ES, ED)],
+    table.cell(colspan: 2)[_Thích ứng theo luật (bài báo)_],
+    [QuDAR-confidence], [$w = "softmax"(m \/ tau)$, $tau = 2$, với $m_k = max(tilde(s)_k^((1)) - tilde(s)_k^((2)), 0)$ là khoảng cách điểm chuẩn hóa giữa kết quả thứ nhất và thứ hai của danh sách $k$],
+    [QuDAR-llm], [gpt-4o-mini chấm tài liệu đứng đầu của mỗi danh sách bằng điểm nguyên $g_k in {0, ..., 5}$; $w = "softmax"(g \/ tau)$, $tau = 3$; nếu cả bốn bằng 0 thì chia đều],
+    [DAT @hsu2025dat (baseline)], [LLM chấm top-1 của BM25 và Contriever (câu gốc); $alpha = 0.5$ nếu cả hai bằng 0, $alpha in {0, 1}$ nếu chỉ một bên đạt 5, ngược lại $alpha = g_"dense" \/ (g_"dense" + g_"BM25")$ làm tròn 0.1],
+    table.cell(colspan: 2)[_Học từ dữ liệu và khử thiên lệch (nhóm đề xuất)_],
+    [Model A / Model B], [LightGBM dự đoán nDCG\@10 của 216 điểm lưới thô từ 55 đặc trưng của câu truy vấn (Model B thêm 8 đặc trưng LLM), chọn điểm có dự đoán cao nhất],
+    [Direct, Gated], [Hồi quy thẳng $(alpha, beta_1, beta_2)$; hoặc chỉ rời Static-train khi lợi ích dự đoán vượt ngưỡng],
+    [QuDAR-llm khử lệch], [Trừ độ lệch điểm theo vị trí đoạn văn trong prompt (ước lượng trên train) trước khi tính softmax],
+    table.cell(colspan: 2)[_Oracle (biết nhãn của tập kiểm tra)_],
+    [Static UB], [Điểm lưới tốt nhất trên chính tập kiểm tra: cận trên của mọi trọng số tĩnh],
+    [Query-wise UB], [Điểm lưới tốt nhất cho riêng từng câu truy vấn: dư địa tối đa của việc chọn trọng số theo câu],
+  )),
+  caption: [Các chiến lược chọn trọng số trộn],
+) <tab:strategies>
 
-== Hiện thực sáu khâu
+=== Hai luật thích ứng của QuDAR
 
-=== Tài liệu và phân tích tài liệu
+*QuDAR-confidence* dựa trên giả định: một danh sách "tự tin" khi kết quả thứ nhất bỏ xa kết quả thứ hai. Khoảng cách $m_k$ giữa điểm chuẩn hóa của hạng 1 và hạng 2 được đưa qua softmax với nhiệt độ $tau = 2$. Vì $m_k in [0, 1]$ và $tau = 2$ khá lớn, trọng số thường chỉ lệch nhẹ khỏi 0.25: luật này gần với Equal.
 
-Mỗi tài liệu được ghép tiêu đề và nội dung. Với BM25, văn bản đi qua bộ tách từ của bm25s: chữ thường, tách bằng biểu thức chính quy, bỏ stopword tiếng Anh, stemming Snowball (PyStemmer). Với Contriever, văn bản được thêm tiền tố `passage: ` và tách thành WordPiece, cắt ở 512 token.
+*QuDAR-llm* hỏi trực tiếp một LLM: bốn tài liệu đứng đầu của bốn danh sách (đã xáo trộn thứ tự, theo Phụ lục D của bài báo) được gpt-4o-mini chấm mức liên quan từ 0 (không liên quan) đến 5 (trả lời trực tiếp). Danh sách có top-1 được chấm cao nhận trọng số lớn: với $tau = 3$, chênh 3 điểm LLM tương ứng trọng số gấp $e approx 2.7$ lần. Luật này dựa trên hai giả định: LLM chấm đúng, và chất lượng của tài liệu đứng đầu phản ánh chất lượng của cả danh sách.
 
-=== Lập chỉ mục
+=== Các mở rộng của nhóm
 
-*Chỉ mục BM25.* Mã nguồn gốc dùng thư viện `rank_bm25`, vốn phải duyệt từng tài liệu bằng Python cho mỗi câu truy vấn nên không chạy được với corpus 5 triệu tài liệu. Đồ án viết lớp `BM25sSparseRetriever` dùng bm25s (chỉ mục ma trận thưa, phương pháp Lucene) và một script vá để pipeline gọi lớp này. Như @sec:bm25 cho thấy, cấu hình này còn khớp bài báo tốt hơn mã nguồn gốc.
+*Static-train.* Bài báo so QuDAR với Static Avg và Static UB, nhưng Static UB chọn trên chính tập kiểm tra nên không dùng được thực tế. Khi có câu truy vấn có nhãn, baseline tự nhiên nhất là chọn một trọng số tĩnh trên tập train rồi dùng nguyên cho tập kiểm tra. Static-train chọn trên tập train của FiQA và HotpotQA, rồi áp dụng không đổi cho cả bốn bộ BEIR và cho Cranfield.
 
-*Chỉ mục dense.* FiQA và SciDocs dùng chỉ mục FAISS phẳng của mã nguồn gốc. Climate-FEVER và HotpotQA quá lớn để encode trong một phiên Kaggle (giới hạn 12 giờ), nên đồ án encode thành 11 *shard* fp16, mỗi shard 500.000 tài liệu, chạy tiếp được khi phiên bị ngắt. Khi truy vấn, tích vô hướng được tính trên GPU lần lượt từng shard rồi gộp top-1000.
+*Học trọng số theo câu truy vấn (Model A, Model B).* Mỗi câu truy vấn được mô tả bằng 55 đặc trưng rẻ, tính từ bốn danh sách và từ câu truy vấn: điểm top-1, khoảng cách top-1/top-2, độ dốc điểm trong top-10 của từng danh sách; độ trùng top-10 (Jaccard) giữa các cặp danh sách; top-1 của danh sách này có nằm trong danh sách khác không; độ dài câu truy vấn và câu mở rộng. Model B thêm 8 đặc trưng LLM (4 điểm và vị trí của chúng trong prompt), tổng 63. LightGBM @ke2017lightgbm học dự đoán nDCG\@10 (đã trừ trung bình theo câu truy vấn) của từng điểm lưới bước 0.2 (216 điểm) từ đặc trưng và tọa độ điểm lưới; khi dùng, mô hình chọn điểm có dự đoán cao nhất. Biến thể Direct hồi quy thẳng $(alpha, beta_1, beta_2)$; biến thể Gated chỉ rời Static-train khi lợi ích dự đoán vượt một ngưỡng chọn trên 20% validation tách từ tập train.
 
-=== Phân tích câu truy vấn
+*Khử thiên lệch vị trí.* Khi đo trên dữ liệu (@sec:position-bias), gpt-4o-mini chấm đoạn văn đứng đầu prompt cao hơn đoạn đứng cuối 0,8–1,5 điểm. Bản khử lệch trừ độ lệch trung bình của từng vị trí (ước lượng trên tập train) khỏi điểm LLM trước khi tính trọng số.
 
-Câu truy vấn gốc được xử lý giống tài liệu (tách từ cho BM25; tiền tố `query: ` cho Contriever). Câu truy vấn mở rộng được sinh bằng LLaMA 3.1-8B-Instruct qua vLLM (fp16, chia mô hình trên 2 GPU T4, giải mã tham lam, tối đa 256 token, dùng chat template) với prompt Phụ lục G, cho tập test của 4 bộ và tập train của FiQA, HotpotQA. Theo mã nguồn gốc, câu truy vấn mở rộng được encode như một tài liệu (tiền tố `passage: `).
+== Ví dụ minh họa trên Cranfield <sec:qudar-example>
 
-=== Truy xuất chỉ mục
-
-Script `run_retrieval.py` gọi lại các hàm của tác giả (encoder, chuẩn hóa, trộn, đánh giá) nhưng đổi thứ tự chạy để tiết kiệm bộ nhớ: chạy xong BM25 thì giải phóng RAM rồi mới chạy dense. Kết quả là bốn danh sách top-1000 (OS, OD, ES, ED) cho mỗi câu truy vấn. Trên dữ liệu giả lập, file đánh giá của script trùng tuyệt đối với lệnh `qudar.cli` của tác giả.
-
-
-=== Xếp hạng
-
-Với mỗi câu truy vấn, đồ án tính chỉ số của cả 1.331 điểm lưới $(alpha, beta_1, beta_2)$ bằng numpy (trùng với `pytrec_eval` đến $10^(-4)$). Từ kết quả lưới suy ra Static Avg, Static UB và Query-wise UB. Các phương pháp còn lại (RRF, Equal, QuDAR-confidence, QuDAR-llm, DAT) được tính bằng mã nguồn của tác giả; điểm LLM được lấy từ gpt-4o-mini (temperature 0).
-
-== Tổ chức mã nguồn
-
-Đồ án không sửa trực tiếp mã nguồn của tác giả mà bổ sung các script riêng, gọi lại các hàm gốc (encoder, chuẩn hóa, trộn, đánh giá) ở mọi chỗ có thể. @tab:scripts liệt kê các script theo thứ tự chạy.
+Tiếp tục câu truy vấn 17 ở @sec:bm25-theory. BM25 xếp tài liệu liên quan D106 ở hạng 7, sau tài liệu không liên quan D1108. @tab:ex-norm cho điểm thô, điểm chuẩn hóa min-max (trên top-1000 của từng danh sách) và hạng của hai tài liệu trong bốn danh sách.
 
 #figure(
-  table(
-    columns: (auto, auto, 1fr),
-    align: (left, center, left),
-    table.header([*Script*], [*Khâu*], [*Chức năng*]),
-    [`bm25_fast.py`, `apply_patch.py`], [2–3], [Lớp `BM25sSparseRetriever` dùng bm25s và script vá để pipeline gốc gọi lớp này],
-    [`encode_shards.py`, `build_index_from_shards.py`], [3], [Encode corpus lớn thành shard fp16, chạy tiếp khi bị ngắt; ghép shard thành chỉ mục FAISS],
-    [`expand_queries.py`], [4], [Sinh câu truy vấn mở rộng bằng LLaMA 3.1-8B (vLLM, dự phòng transformers)],
-    [`run_retrieval.py`], [5], [Bốn danh sách top-1000 và các phương pháp không cần LLM; tiết kiệm RAM, tìm dense trên GPU theo shard],
-    [`grid_sweep.py`], [6], [Chỉ số của 1.331 điểm lưới cho từng câu truy vấn; Static Avg, Static UB, Query-wise UB],
-    [`llm_score.py`], [6], [Chấm điểm top-1 bằng gpt-4o-mini theo 5 chế độ (bài báo, mã nguồn, hai biến thể ablation, DAT)],
-    [`step5_analysis.py`], [—], [Bảng so sánh với bài báo, các hình, thống kê thiên lệch vị trí],
-    [`step6.py`, `step6b.py`], [6], [Các hướng mở rộng ở Chương 5: đặc trưng, mô hình học trọng số, khử thiên lệch, kiểm định],
-    [`rag_eval.py`], [—], [Đánh giá RAG end-to-end],
-    [`pack_demo_data.py`], [—], [Đóng gói dữ liệu cho bản demo ở Chương 6],
-  ),
-  caption: [Các script đồ án bổ sung cho pipeline gốc],
-) <tab:scripts>
+  text(size: 8pt, table(
+  columns: (auto,) * 9,
+  align: (left, center, center, center, center, center, center, center, center),
+  table.header([*Danh sách*], [*max*], [*min*], [*D106 thô*], [*D106 chuẩn hóa*], [*D106 hạng*], [*D1108 thô*], [*D1108 chuẩn hóa*], [*D1108 hạng*]),
+  [OS], [10.2162], [0.6234], [7.7737], [0.7454], [7], [10.2162], [1.0000], [1],
+  [OD], [0.5638], [0.3412], [0.5638], [1.0000], [1], [0.5005], [0.7159], [12],
+  [ES], [36.6573], [7.2160], [36.6573], [1.0000], [1], [23.3033], [0.5464], [30],
+  [ED], [0.6066], [0.3372], [0.6066], [1.0000], [1], [0.4662], [0.4789], [42],
+)),
+  caption: [Điểm thô, điểm chuẩn hóa và hạng của D106 (liên quan) và D1108 (không liên quan) trong bốn danh sách của câu truy vấn 17],
+) <tab:ex-norm>
 
-Mỗi bước chạy trong một notebook Kaggle hoặc Colab riêng, đánh số theo thứ tự. Kết quả trung gian lớn (chỉ mục, shard, danh sách truy xuất, kết quả quét lưới) được lưu thành dataset Kaggle để bước sau gắn vào làm đầu vào; kết quả nhỏ (bảng, hình, điểm LLM) được lưu trong kho GitHub.
+Ba trong bốn danh sách đặt D106 ở hạng 1, chỉ OS đặt nó ở hạng 7. gpt-4o-mini chấm top-1 của bốn danh sách lần lượt OS 2, OD 3, ES 3, ED 3, nên QuDAR-llm cho $w = "softmax"((2, 3, 3, 3) \/ 3) = (0.193, 0.269, 0.269, 0.269)$. @tab:ex-fusion tính điểm trộn của hai tài liệu theo từng công thức. Ví dụ với Static-train:
 
-== Kiểm tra tính đúng đắn của pipeline
+$ S("D106") = 0.42 dot 0.7454 + 0.20 dot 1 + 0.18 dot 1 + 0.20 dot 1 = 0.8931 $
+$ S("D1108") = 0.42 dot 1 + 0.20 dot 0.7159 + 0.18 dot 0.5464 + 0.20 dot 0.4789 = 0.7573 $
 
-Vì đồ án thay đổi cách chạy của pipeline gốc (BM25, chia shard, chạy theo giai đoạn), mỗi thay đổi đều được kiểm tra để bảo đảm không làm sai kết quả:
+#figure(
+  text(size: 8.5pt, table(
+  columns: (auto,) * 7,
+  align: (left, center, center, center, center, center, center),
+  table.header([*Công thức*], [*w (OS, OD, ES, ED)*], [*điểm D106*], [*hạng D106*], [*điểm D1108*], [*hạng D1108*], [*AP của truy vấn*]),
+  [Equal], [(0.25, 0.25, 0.25, 0.25)], [0.9363], [1], [0.6853], [3], [0.5263],
+  [Static-train], [(0.42, 0.20, 0.18, 0.20)], [0.8931], [1], [0.7573], [2], [0.5213],
+  [QuDAR-llm], [(0.19, 0.27, 0.27, 0.27)], [0.9509], [1], [0.6613], [3], [0.5250],
+  [BM25 + Contriever (CombSUM)], [(0.50, 0.50, 0.00, 0.00)], [0.8727], [1], [0.8579], [2], [0.5093],
+  [RRF (4 danh sách)], [1/(60 + hạng)], [0.0641], [1], [0.0512], [4], [0.5278],
+)),
+  caption: [Điểm trộn và hạng của D106 và D1108 theo từng công thức, và AP của câu truy vấn 17 (AP của OS là 0.0810)],
+) <tab:ex-fusion>
 
-- *Khớp với lệnh gốc.* Trên một corpus giả lập nhỏ, file đánh giá của `run_retrieval.py` trùng tuyệt đối với lệnh `qudar.cli` của tác giả.
-- *Khớp giữa hai bộ BM25.* Lớp `FastBM25SparseRetriever` (cài lại `rank_bm25` bằng ma trận thưa) cho điểm trùng với `rank_bm25` gốc, nên khoảng chênh ở @tab:bm25 đến từ cấu hình chứ không phải từ cách cài.
-- *Khớp chỉ số.* Chỉ số tính bằng numpy trong `grid_sweep.py` trùng với `pytrec_eval` đến $10^(-4)$.
-- *Khớp dữ liệu.* Trước khi tìm dense, mã tài liệu của từng shard được so với corpus; bước này được thêm sau sự cố Climate-FEVER đọc nhầm shard của HotpotQA.
-- *Tái lập trên máy khác.* Bản demo truy xuất lại toàn bộ 648 câu truy vấn test của FiQA trên CPU laptop và khớp với kết quả trên Kaggle (@tab:selftest).
+Mọi công thức trộn đều đưa D106 lên hạng 1, và AP của câu truy vấn tăng từ 0.081 (OS) lên khoảng 0.52. Cơ chế ở đây là *sự đồng thuận*: một tài liệu được nhiều danh sách cùng xếp cao sẽ thắng một tài liệu chỉ một danh sách xếp cao. Với RRF, D106 nhận $1\/(60 + 7) + 3 dot 1\/61 = 0.0641$, còn D1108 nhận $1\/61 + 1\/72 + 1\/90 + 1\/102 = 0.0512$. Ví dụ này cũng cho thấy giới hạn của mọi công thức: tài liệu liên quan thứ hai, D196, nằm ở hạng 105 (OS) và 259 (OD), nên không công thức nào đưa nó vào top-10.

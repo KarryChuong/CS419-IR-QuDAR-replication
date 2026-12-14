@@ -16,7 +16,7 @@ cho mục "Chọn term":
 Danh sách trả về của BM25 = các tài liệu có điểm > 0 (chứa ít nhất một term của truy vấn), tối đa
 --top-k; của Contriever = top --top-k theo tích vô hướng.  Độ đo: xem scripts/ir_metrics.py.
 
-Cách chạy (từ thư mục gốc repo, trong venv của demo):
+Cách chạy (từ thư mục gốc repo, môi trường cài theo requirements.txt):
     python scripts/cranfield_baselines.py --data data/cranfield --out results/step11_cranfield
     (thêm --skip-dense nếu chỉ muốn chạy BM25)
 """

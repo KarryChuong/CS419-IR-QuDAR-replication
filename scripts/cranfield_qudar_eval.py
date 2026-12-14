@@ -7,9 +7,9 @@
     <kaggle>/expansions/expanded_queries_cranfield_test_expansion.json
 và các mô hình đã huấn luyện trên BEIR (không huấn luyện lại, không dùng nhãn Cranfield):
     results/step6/model_{A,B}_both.txt, model_{A,B}_features.json, position_bias_train.json
-    results/step8/manifest.json  (điểm Static-train chọn trên FiQA-train + HotpotQA-train)
+    results/step6/static_train.json  (điểm Static-train chọn trên FiQA-train + HotpotQA-train)
 
-Công thức lấy nguyên từ demo/qudar_core.py (đã kiểm tra trùng với thực nghiệm BEIR):
+Công thức lấy nguyên từ scripts/qudar_core.py (đã kiểm tra trùng với thực nghiệm BEIR):
 min-max trên top-1000 của từng danh sách, trộn = tổng có trọng số; RRF k = 60; confidence τ = 2;
 llm τ = 3; Model A/B = LightGBM dự đoán bề mặt nDCG trên 216 điểm lưới thô.
 
@@ -17,7 +17,7 @@ llm τ = 3; Model A/B = LightGBM dự đoán bề mặt nDCG trên 216 điểm l
 tìm thấy (với BM25: điểm > 0), xếp theo điểm trộn.  Thứ hạng giống hệt qudar; chỉ bỏ ở đuôi những tài
 liệu BM25 trả về với điểm 0.  MAP tính trên toàn danh sách này (khác MAP@10 của qudar, vốn cắt ở 10).
 
-Cách chạy (CPU, vài chục giây; cần lightgbm, scipy – có sẵn trong venv demo):
+Cách chạy (từ thư mục gốc repo, CPU, vài chục giây; môi trường cài theo requirements.txt):
     python scripts/cranfield_qudar_eval.py --kaggle results/step11_cranfield/kaggle --out results/step11_cranfield/qudar
 """
 from __future__ import annotations
@@ -33,7 +33,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "demo"))
 import ir_metrics  # noqa: E402
 from qudar_core import (COARSE, GRID, GRID_W, KEYS, SRC, confidence_weights, grid_metrics,  # noqa: E402
                         llm_features, llm_weights, paper_order, query_features)
@@ -84,7 +83,7 @@ def retrieved(entry, w):
 
 
 def rank_weighted(entry, w):
-    """Như qudar_core.fuse nhưng trả về toàn bộ danh sách (không cắt top-k)."""
+    """Tổng có trọng số của điểm đã chuẩn hóa (như qudar.fusion), trả về toàn bộ danh sách (không cắt top-k)."""
     acc = {}
     for j, (dk, _, nk) in enumerate(KEYS):
         if w[j] == 0:
@@ -132,7 +131,7 @@ def main():
     ap.add_argument("--kaggle", default="results/step11_cranfield/kaggle")
     ap.add_argument("--data", default="data/cranfield")
     ap.add_argument("--models", default="results/step6")
-    ap.add_argument("--manifest", default="results/step8/manifest.json")
+    ap.add_argument("--static-train", default="results/step6/static_train.json")
     ap.add_argument("--out", default="results/step11_cranfield/qudar")
     args = ap.parse_args()
     K, out = Path(args.kaggle), Path(args.out)
@@ -151,7 +150,7 @@ def main():
             llm[r["qid"]] = {"OS": float(r["original_sparse"]), "OD": float(r["original_dense"]),
                              "ES": float(r["expanded_sparse"]), "ED": float(r["expanded_dense"])}
     bias = {int(k): v for k, v in json.loads((Path(args.models) / "position_bias_train.json").read_text()).items()}
-    static = np.array(json.loads(Path(args.manifest).read_text())["static_train"]["weights"], float)
+    static = np.array(json.loads(Path(args.static_train).read_text())["weights"], float)
 
     import lightgbm as lgb
     models = {}
