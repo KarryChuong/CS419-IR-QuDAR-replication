@@ -2,9 +2,9 @@
 
 Cùng định nghĩa và cùng 15 phép kiểm định cặp như scripts/cranfield_qudar_eval.py.  Trọng số của từng phương pháp
 lấy từ kết quả đã có trong repo, nên con số khớp các chương trước:
-    confidence, Equal, RRF  : tính lại từ retrieval_result (công thức của qudar, qua demo/qudar_core.py)
+    confidence, Equal, RRF  : tính lại từ retrieval_result (công thức của qudar, qua scripts/qudar_core.py)
     QuDAR-llm (+ debiased)  : results/step4_llm/test/llm_scores_paper_<name>.csv, results/step6/position_bias_train.json
-    Static-train            : results/step8/manifest.json
+    Static-train            : results/step6/static_train.json
     Model A / Model B       : results/step6/chosen_weights_<name>.csv
     Static UB / Query-wise UB: results/step3_grid/<name>/summary.csv và oracle_labels.csv
 Chỉ retrieval_result.json của tập test là phải lấy từ dataset Kaggle qudar-runs.
@@ -30,7 +30,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "demo"))
 import ir_metrics  # noqa: E402
 from cranfield_qudar_eval import COMPARISONS, TEST_METRICS, holm, paired_tests, rank_rrf, rank_weighted, read_json  # noqa: E402
 from qudar_core import SRC, confidence_weights, llm_weights, paper_order, to_weights  # noqa: E402
@@ -55,7 +54,7 @@ def weights_for(name, res):
                       "ES": float(r["expanded_sparse"]), "ED": float(r["expanded_dense"])}
            for r in read_csv(res / "step4_llm" / "test" / f"llm_scores_paper_{name}.csv")}
     bias = {int(k): v for k, v in json.loads((res / "step6" / "position_bias_train.json").read_text()).items()}
-    static = np.array(json.loads((res / "step8" / "manifest.json").read_text())["static_train"]["weights"], float)
+    static = np.array(json.loads((res / "step6" / "static_train.json").read_text())["weights"], float)
     chosen = {r["qid"]: r for r in read_csv(res / "step6" / f"chosen_weights_{name}.csv")}
     oracle = {r["qid"]: np.array([float(r[k]) for k in ("w_OS", "w_OD", "w_ES", "w_ED")])
               for r in read_csv(res / "step3_grid" / name / "oracle_labels.csv")}

@@ -12,7 +12,7 @@ kết quả đã lưu, không có ví dụ tự đặt:
                   term-at-a-time (số tài liệu được chạm sau mỗi term), chỉ mục dense phẳng.
   5. Trường hợp : các truy vấn tốt/xấu (tự chọn theo chênh lệch AP) và các ca phân tích sâu (--cases).
 
-Cách chạy (venv demo):
+Cách chạy (từ thư mục gốc repo, môi trường cài theo requirements.txt):
     python scripts/cranfield_examples.py
 """
 from __future__ import annotations
@@ -30,7 +30,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "demo"))
 import cranfield_qudar_eval as E  # noqa: E402
 import ir_metrics  # noqa: E402
 from cranfield_baselines import VARIANTS, tokenize  # noqa: E402

@@ -16,9 +16,15 @@ Phần đồ án bổ sung cho pipeline của tác giả (`kaist-dmlab/QuDAR`). 
 | `step6.py` | Step 6 | 63 đặc trưng theo query, mô hình học trọng số A/B (LightGBM hồi quy bề mặt nDCG) và Direct, Static-train, QuDAR-llm khử thiên lệch, bảng ablation LLM, kiểm định bootstrap + t-test |
 | `step6b.py` | Step 6.3b | Bản sửa duy nhất (thiết kế trước): mô hình có cổng quanh Static-train (ngưỡng chọn trên 20% validation), đặc trưng không phụ thuộc thang đo (A-sf, B-sf), hiệu chỉnh Holm |
 | `rag_eval.py` | Step 7 | RAG end-to-end: Qwen2.5-7B-Instruct (vLLM) sinh câu trả lời từ top-5 passage và tự chấm theo QA-Eval; 500 query × 13 phương pháp; kiểm định cặp (Table 3) |
-| `pack_demo_data.py` | Step 8 | Gom dữ liệu cho demo: corpus và query FiQA, embedding lấy từ FAISS index, 4 danh sách Step 2, query mở rộng, điểm LLM, mô hình Step 6, điểm Static-train → `demo_data.zip` (khoảng 110 MB) |
+| `cranfield_to_beir.py` | Step 11 | Chuyển bộ Cranfield gốc sang định dạng BEIR (`corpus.jsonl`, `queries.jsonl`, `qrels/test.tsv`) |
+| `ir_metrics.py` | Step 11, 12 | AP/MAP, P, R, F1 (@k và trên toàn bộ danh sách trả về), R-Precision, nDCG@10, đường P-R 11 điểm |
+| `cranfield_baselines.py` | Step 11 | BM25 với 5 cách chọn term (T1–T5) và Contriever trên Cranfield, chạy trên CPU |
+| `qudar_core.py` | Step 11, 12 | Công thức dùng chung: lưới trọng số, QuDAR-confidence, QuDAR-llm, đặc trưng của Model A/B (chép từ `grid_sweep.py`, `step6.py`) |
+| `cranfield_qudar_eval.py` | Step 11 | 16 phương pháp xếp hạng trên Cranfield từ kết quả notebook 11b; MAP, P, R, F1, 15 kiểm định cặp (Holm); mô hình và Static-train lấy nguyên từ `results/step6/` |
+| `cranfield_examples.py` | Step 11 | Ví dụ minh họa tính từ dữ liệu thật cho báo cáo |
+| `beir_map_prf.py` | Step 12 | MAP, P, R, F1 cho 16 phương pháp trên 4 bộ BEIR từ danh sách đã lưu, cùng định nghĩa và kiểm định như Cranfield |
 
-Thứ tự phụ thuộc: `expand_queries` → `run_retrieval` → `grid_sweep` → `llm_score` → `step5_analysis` → `step6` → `step6b` → `rag_eval` → `pack_demo_data`. Bản thân demo nằm ở [`../demo/`](../demo/).
+Thứ tự phụ thuộc: `expand_queries` → `run_retrieval` → `grid_sweep` → `llm_score` → `step5_analysis` → `step6` → `step6b` → `rag_eval`. Cranfield: `cranfield_to_beir` → `cranfield_baselines` → notebook 11b → `cranfield_qudar_eval` → `cranfield_examples`; sau đó `beir_map_prf` cho 4 bộ BEIR.
 
 Đã kiểm tra (CPU, mô hình nhỏ giả lập): `encode_shards.py` + `build_index_from_shards.py` cho top-50 trùng 100% và điểm giống hệt `qudar.build_index`.
 

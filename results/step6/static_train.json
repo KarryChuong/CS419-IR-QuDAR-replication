@@ -1,0 +1,22 @@
+{
+ "method": "Static-train",
+ "note": "Điểm lưới có nDCG@10 trung bình cao nhất trên toàn bộ câu truy vấn train của FiQA và HotpotQA (scripts/step6.py, static_train_point); dùng nguyên trạng cho mọi tập test và cho Cranfield.",
+ "grid_index": 522,
+ "alpha_beta": [
+  0.4,
+  0.3,
+  0.5
+ ],
+ "order": [
+  "OS",
+  "OD",
+  "ES",
+  "ED"
+ ],
+ "weights": [
+  0.42,
+  0.2,
+  0.18,
+  0.2
+ ]
+}

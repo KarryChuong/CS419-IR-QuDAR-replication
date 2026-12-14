@@ -157,17 +157,22 @@ Paper so QuDAR với Static Avg và Static UB (chọn trên tập test, không d
 - Static-train và Model B không khác biệt có ý nghĩa so với QuDAR sau hiệu chỉnh Holm.
 - Query-wise UB đạt Gen 0.600 / 0.588, so với khoảng 0.50–0.53: khoảng trống của retrieval cũng là khoảng trống của RAG.
 
-## 14. Demo trên laptop tái lập đúng thí nghiệm (Step 8)
+## 14. Cranfield và MAP / P / R / F1 (Step 11–12)
 
-Demo (`demo/`) chạy lại toàn bộ pipeline cho FiQA trên CPU của laptop: bm25s dựng lại chỉ mục từ corpus, Contriever encode query, tìm dense bằng tích vô hướng trên ma trận embedding lấy từ FAISS index của Step 1, rồi tính trọng số của mọi phương pháp bằng cùng công thức. `demo/selftest.py` chạy 648 query test (query mở rộng của Step 1, điểm LLM của Step 4) theo hai cách, truy xuất trực tiếp và dùng danh sách đã lưu của Step 2:
+Chạy lại toàn bộ pipeline trên bộ ngữ liệu chuẩn Cranfield (1.400 tài liệu, 225 truy vấn; mức liên quan 1–4 coi là liên quan) và tính MAP, P, R, F1 cho 16 phương pháp trên Cranfield và 4 bộ BEIR. Mô hình Step 6 và điểm Static-train ([`results/step6/static_train.json`](../results/step6/static_train.json)) dùng nguyên trạng, không huấn luyện lại và không dùng nhãn Cranfield. MAP tính trên toàn bộ danh sách trả về; kiểm định cặp t-test + bootstrap, hiệu chỉnh Holm trên 15 so sánh mỗi bộ.
 
-| | Kết quả |
-|---|---|
-| Top-10 trùng với Step 2 (trung bình mỗi query) | OS 10/10, OD 10/10, ES 10/10, ED 9,96/10 |
-| Model A / Model B chọn cùng điểm lưới như Step 6 | 648/648, 648/648 |
-| Recall@10 / nDCG@10 của 13 phương pháp, trực tiếp so với đã lưu | trùng đến 4 chữ số |
-| Thời gian | 385 giây cho 648 query × 2 cách (CPU laptop) |
+| MAP | Cranfield | FiQA | SciDocs | Climate-FEVER | HotpotQA |
+|---|---|---|---|---|---|
+| OS | 0.3012 | 0.2057 | 0.1099 | 0.1036 | 0.4867 |
+| OD | 0.1959 | 0.0940 | 0.0608 | 0.0496 | 0.2690 |
+| QuDAR-simple (RRF) | 0.3041 | 0.1940 | 0.1232 | 0.1476 | 0.5236 |
+| QuDAR-simple (Equal) | 0.3185 | 0.2039 | 0.1279 | 0.1568 | 0.5507 |
+| QuDAR-llm | 0.3264 | 0.2094 | 0.1285 | 0.1590 | 0.5580 |
+| Static-train | 0.3289 | 0.2262 | 0.1286 | 0.1539 | 0.5800 |
+| Query-wise UB (oracle) | 0.4225 | 0.3590 | 0.1899 | 0.2660 | 0.6956 |
 
-Một số giá trị đối chiếu (Recall@10 / nDCG@10): QuDAR-confidence 0.3354 / 0.2525 và QuDAR-llm 0.3281 / 0.2539 (trùng Step 4–5), QuDAR-llm khử thiên lệch 0.3347 / 0.2585 (trùng mục 10), Model A 0.3524 / 0.2789, Model B 0.3515 / 0.2860, Query-wise UB 0.4944 / 0.4320. Static-train cho 0.3556 so với 0.3555 trong bảng Step 6; mức chênh 0.0001 nhiều khả năng do hai đoạn code xếp các tài liệu hòa điểm theo thứ tự khác nhau. Vài tài liệu lệch ở ED nhiều khả năng cũng do hòa điểm (tích vô hướng tính lại trên CPU có thể đổi thứ tự hai tài liệu điểm gần bằng nhau so với lần tìm ở Step 2), và không làm đổi chỉ số trung bình.
-
-Kết luận: phần xếp hạng của đồ án là tất định và tái lập được trên máy khác với cùng dữ liệu đầu vào. Phần không tất định nằm ở LLM: query mở rộng sinh trực tiếp trong demo (gpt-4o-mini, hoặc LLaMA 4-bit qua Ollama) khác cấu hình của Step 1, nên câu tự nhập không có số đối chiếu.
+- **Chọn term.** Trên Cranfield, tách theo khoảng trắng như code công bố (T1) cho MAP 0.241; tách bằng regex +0.031, stemming +0.025 (đều có ý nghĩa), bỏ stopword +0.002 (không có ý nghĩa) nhưng giảm 17% số posting và giảm số tài liệu phải chấm điểm mỗi truy vấn từ 1.362 xuống 822. Cấu hình của đồ án (T5) đạt 0.301, hơn T1 0.060.
+- **Hai mô hình.** BM25 hơn Contriever không giám sát có ý nghĩa trên cả 5 bộ.
+- **Hai công thức.** Với 4 danh sách, tổng điểm (Equal) hơn RRF có ý nghĩa trên cả 5 bộ. Với 2 danh sách, CombSUM hơn RRF có ý nghĩa trên FiQA, SciDocs, HotpotQA, không khác biệt có ý nghĩa trên Climate-FEVER và Cranfield.
+- **Chọn trọng số.** Trên Cranfield, Static-train (0.329) hơn Equal có ý nghĩa; QuDAR-llm, Model A, Model B không khác Static-train có ý nghĩa. Query-wise UB 0.423 cho thấy khoảng trống của việc chọn trọng số theo từng truy vấn vẫn lớn.
+- **Độ đo trên toàn bộ danh sách.** P@all, F1@all rất nhỏ (khoảng 0.005–0.016 trên Cranfield) vì danh sách trả về dài tới 1.000 tài liệu; R@all gần 1. Các độ đo này ít phân biệt phương pháp, nên kết luận dựa chủ yếu vào MAP và P, R, F1 tại k = 5, 10, 20.

@@ -18,14 +18,15 @@ Tái hiện và mở rộng bài báo **QuDAR: Query-Wise Dual-Perspective Adapt
 | 5 | Phân tích: Table 8, Figure 2–5 |
 | 6 | Mở rộng: học trọng số theo query, khử thiên lệch vị trí, kiểm định thống kê |
 | 7 | Đánh giá RAG end-to-end (Table 3) |
-| 8 | Demo chạy trên laptop (FiQA) |
-| 9 | Báo cáo |
+| 11 | Bộ ngữ liệu Cranfield: 5 cách chọn term cho BM25, 16 phương pháp xếp hạng, MAP / P / R / F1 và kiểm định |
+| 12 | MAP / P / R / F1 cho 16 phương pháp trên 4 bộ BEIR (từ danh sách đã lưu) |
+| — | Báo cáo (Typst) |
 
 ## Quy trình truy xuất trong đồ án
 
 | Khâu | Sparse (BM25) | Dense (Contriever) |
 |---|---|---|
-| Tài liệu | 4 corpus BEIR, ghép `title + text` | như bên cạnh |
+| Tài liệu | 4 corpus BEIR và Cranfield, ghép `title + text` | như bên cạnh |
 | Phân tích tài liệu | chữ thường, tách từ regex, bỏ stopword tiếng Anh, stemming Snowball (PyStemmer) | WordPiece, tối đa 512 token, tiền tố `passage: `, mean pooling, chuẩn hóa L2 → vector 768 chiều |
 | Lập chỉ mục | inverted index của bm25s (ma trận thưa term × tài liệu, trọng số BM25 tính sẵn, k1 = 1.5, b = 0.75) | FAISS IndexFlatIP (FiQA, SciDocs); shard fp16 (Climate-FEVER, HotpotQA) |
 | Phân tích câu truy vấn | cùng bộ tách từ + **mở rộng query bằng LLaMA 3.1-8B-Instruct** | tiền tố `query: ` (gốc), `passage: ` (mở rộng) |
@@ -36,14 +37,14 @@ Tái hiện và mở rộng bài báo **QuDAR: Query-Wise Dual-Perspective Adapt
 
 | Thành phần | Lựa chọn |
 |---|---|
-| Dataset | FiQA (57.638 tài liệu / 648 query test), SciDocs (25.657 / 1.000), Climate-FEVER (5.416.593 / 1.535), HotpotQA (5.233.329 / 7.405); train: FiQA 5.500, HotpotQA 10.000 query đầu |
+| Dataset | FiQA (57.638 tài liệu / 648 query test), SciDocs (25.657 / 1.000), Climate-FEVER (5.416.593 / 1.535), HotpotQA (5.233.329 / 7.405), Cranfield (1.400 / 225); train: FiQA 5.500, HotpotQA 10.000 query đầu |
 | Sparse | bm25s, phương pháp lucene, stopword tiếng Anh, PyStemmer |
 | Dense | `facebook/contriever` |
 | Mở rộng query | `meta-llama/Llama-3.1-8B-Instruct`, prompt Phụ lục G, giải mã tham lam (greedy), tối đa 256 token |
 | LLM chấm điểm | `gpt-4o-mini`, temperature 0 |
 | Học trọng số (Step 6) | LightGBM |
 | RAG (Step 7) | `Qwen/Qwen2.5-7B-Instruct` sinh câu trả lời và tự chấm theo QA-Eval |
-| Chỉ số | Recall@10, nDCG@10, Precision@1 (pytrec_eval) |
+| Chỉ số | Recall@10, nDCG@10, Precision@1 (pytrec_eval) như paper; Step 11–12 thêm MAP, P, R, F1 (`scripts/ir_metrics.py`) |
 
 ## Cấu trúc repo
 
@@ -51,7 +52,8 @@ Tái hiện và mở rộng bài báo **QuDAR: Query-Wise Dual-Perspective Adapt
 scripts/      phần bổ sung cho pipeline của tác giả (xem bảng dưới)
 notebooks/    notebook Kaggle/Colab, đánh số theo thứ tự chạy
 results/      kết quả nhỏ: CSV đánh giá, điểm LLM, bảng và hình cuối
-demo/         demo Gradio chạy trên laptop (xem demo/README.md)
+data/         bộ Cranfield đã chuyển sang định dạng BEIR (corpus, queries, qrels)
+report/       báo cáo (Typst) và bản PDF
 docs/         findings.md: các chỗ code công bố lệch paper và kết quả ablation
 ```
 
@@ -68,7 +70,13 @@ docs/         findings.md: các chỗ code công bố lệch paper và kết qu�
 | `step6.py` | 6 | Đặc trưng, mô hình học trọng số A/B (LightGBM), QuDAR-llm khử thiên lệch, ablation LLM, kiểm định thống kê |
 | `step6b.py` | 6 | Bản sửa duy nhất (đăng ký trước): mô hình có cổng quanh Static-train, đặc trưng không phụ thuộc thang đo, hiệu chỉnh Holm |
 | `rag_eval.py` | 7 | RAG end-to-end: Qwen2.5-7B sinh câu trả lời từ top-5 và tự chấm theo QA-Eval, kiểm định cặp |
-| `pack_demo_data.py` | 8 | Gom dữ liệu FiQA, embedding, danh sách Step 2, điểm LLM, mô hình Step 6 thành `demo_data.zip` cho demo |
+| `cranfield_to_beir.py` | 11 | Chuyển bộ Cranfield gốc sang định dạng BEIR (corpus, queries, qrels) |
+| `cranfield_baselines.py` | 11 | BM25 với 5 cách chọn term và Contriever trên Cranfield |
+| `cranfield_qudar_eval.py` | 11 | 16 phương pháp xếp hạng trên Cranfield: MAP, P, R, F1, 15 kiểm định cặp (hiệu chỉnh Holm) |
+| `cranfield_examples.py` | 11 | Ví dụ minh họa tính từ dữ liệu thật cho báo cáo (chọn term, BM25, trộn, chỉ mục, trường hợp tốt/xấu) |
+| `beir_map_prf.py` | 12 | MAP, P, R, F1 cho 16 phương pháp trên 4 bộ BEIR, cùng định nghĩa và kiểm định như Cranfield |
+| `ir_metrics.py` | 11–12 | AP/MAP, P, R, F1 (@k và trên toàn bộ danh sách trả về), R-Precision, nDCG@10, đường P-R 11 điểm |
+| `qudar_core.py` | 11–12 | Công thức dùng chung: lưới trọng số, QuDAR-confidence, QuDAR-llm, đặc trưng của Model A/B |
 
 ## Dataset trên Kaggle
 
@@ -104,7 +112,25 @@ Mọi notebook chạy trên Kaggle (Colab với `01a`), cần bật Internet. Se
 | `06a_llm_ablation_3datasets` | CPU | ablation 2×2 trên SciDocs, Climate-FEVER, HotpotQA (1.500 query) |
 | `06b_step6_learned_weighting`, `06c_step6b_gated_scalefree` | CPU | học trọng số, khử thiên lệch, kiểm định |
 | `07_rag_eval` | T4 ×2 | vLLM, Qwen2.5-7B-Instruct, 500 query × 2 bộ × 13 phương pháp |
-| `08_pack_demo_data` | CPU | tạo `demo_data.zip` cho demo |
+| `11b_cranfield_qudar` | T4 ×1 | Cranfield: query mở rộng, 4 danh sách, lưới trọng số, điểm LLM |
+| `12-beir-map-prf` | CPU | chạy `beir_map_prf.py` trên danh sách đã lưu của Step 2 |
+
+### Chạy trên máy cá nhân (Step 11–12)
+
+Các script cho Cranfield chạy trên CPU của laptop (Windows, PowerShell, từ thư mục gốc repo):
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # chỉ cần cho Contriever trong cranfield_baselines.py
+pip install -r requirements.txt
+
+python scripts/cranfield_to_beir.py --src <thư mục Cranfield gốc> --out data/cranfield
+python scripts/cranfield_baselines.py          # 5 cách chọn term + Contriever -> results/step11_cranfield
+# chạy notebook 11b_cranfield_qudar trên Kaggle, giải nén step11b_cranfield.zip vào results/step11_cranfield/kaggle
+python scripts/cranfield_qudar_eval.py         # 16 phương pháp, MAP / P / R / F1, kiểm định -> results/step11_cranfield/qudar
+python scripts/cranfield_examples.py           # ví dụ minh họa -> results/step11_cranfield/examples
+```
 
 ## Kết quả chính
 
@@ -170,14 +196,28 @@ Gen. = tỷ lệ câu trả lời đúng của Qwen2.5-7B-Instruct trên 500 que
 - Recall@10 và Gen. tương quan mạnh trên 13 phương pháp (Pearson 0.91 FiQA, 0.98 HotpotQA).
 - HotpotQA tái hiện kết luận của paper: QuDAR hơn retriever đơn tốt nhất +17% và hơn trộn một chiều +13% (Holm p < 0.05). FiQA không có khác biệt có ý nghĩa giữa các phương pháp thực tế.
 
-## Demo (Step 8)
+## Cranfield và MAP / P / R / F1 (Step 11–12)
 
-Trang Gradio chạy trên laptop (CPU) cho FiQA: chọn câu hỏi test hoặc tự nhập, xem 4 danh sách, trọng số mà 16 phương pháp gán, kết quả sau khi trộn, thời gian từng khâu và câu trả lời RAG. Câu hỏi test chạy hoàn toàn offline. Hướng dẫn cài: [`demo/README.md`](demo/README.md).
+MAP trên toàn bộ danh sách trả về. Bảng đầy đủ (P, R, F1 @5/@10/@20 và @all, R-Precision, nDCG@10) và kiểm định: [`results/step11_cranfield/`](results/step11_cranfield/), [`results/step12_beir_map_prf/`](results/step12_beir_map_prf/), [`docs/findings.md`](docs/findings.md) mục 14.
 
-`demo/selftest.py` truy xuất trực tiếp trên laptop toàn bộ 648 query test và khớp với Step 2 và Step 6: top-10 trùng 10/10 ở OS, OD, ES và 9,96/10 ở ED; Recall@10 / nDCG@10 của mọi phương pháp trùng đến 4 chữ số; Model A, B chọn đúng điểm lưới như Step 6 ở 648/648 query ([`results/step8/selftest.csv`](results/step8/selftest.csv)).
+| Phương pháp | Cranfield | FiQA | SciDocs | Climate-FEVER | HotpotQA |
+|---|---|---|---|---|---|
+| OS (BM25, query gốc) | 0.3012 | 0.2057 | 0.1099 | 0.1036 | 0.4867 |
+| OD (Contriever, query gốc) | 0.1959 | 0.0940 | 0.0608 | 0.0496 | 0.2690 |
+| QuDAR-simple (RRF) | 0.3041 | 0.1940 | 0.1232 | 0.1476 | 0.5236 |
+| QuDAR-simple (Equal) | 0.3185 | 0.2039 | 0.1279 | 0.1568 | 0.5507 |
+| QuDAR-confidence | 0.3194 | 0.2050 | 0.1281 | 0.1561 | 0.5556 |
+| QuDAR-llm | 0.3264 | 0.2094 | 0.1285 | 0.1590 | 0.5580 |
+| Static-train | 0.3289 | 0.2262 | 0.1286 | 0.1539 | 0.5800 |
+| Query-wise UB (oracle) | 0.4225 | 0.3590 | 0.1899 | 0.2660 | 0.6956 |
 
-## Báo cáo (Step 9)
-Chi tiết báo cáo bên trong [`report\CS419.R11_QuDAR.pdf`](report\CS419.R11_QuDAR.pdf) và toàn bộ mã nguồn của báo cáo (nằm cùng thư mục) được viết bằng công cụ Typst.
+- Chọn term (Cranfield): tách bằng regex + bỏ stopword + stemming hơn tách theo khoảng trắng 0.060 MAP; stemming đóng góp chính (+0.025, có ý nghĩa), bỏ stopword không đổi MAP nhưng giảm 17% số posting.
+- BM25 hơn Contriever không giám sát có ý nghĩa trên cả 5 bộ dữ liệu.
+- Trộn 4 danh sách bằng tổng điểm (Equal) hơn RRF có ý nghĩa trên cả 5 bộ; với 2 danh sách (BM25 + Contriever), CombSUM hơn RRF có ý nghĩa trên FiQA, SciDocs, HotpotQA và không khác biệt có ý nghĩa trên Climate-FEVER, Cranfield.
+- Trên Cranfield (zero-shot), Static-train cao nhất trong các phương pháp không dùng nhãn của Cranfield (0.329), hơn Equal có ý nghĩa; QuDAR-llm, Model A, Model B không khác Static-train có ý nghĩa.
+
+## Báo cáo
+Chi tiết báo cáo bên trong [`report/CS419.R11_QuDAR.pdf`](report/CS419.R11_QuDAR.pdf) và toàn bộ mã nguồn của báo cáo (nằm cùng thư mục) được viết bằng công cụ Typst.
 
 ## Ghi nhận
 
